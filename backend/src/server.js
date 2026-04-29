@@ -2,7 +2,8 @@ import express from "express";
 import dotenv from "dotenv";
 import { db } from "./db.js";
 import { cars } from "./schema.js";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
+import cors from "cors";
 import { rateLimit } from "express-rate-limit";
 dotenv.config();
 const router = express.Router();
@@ -10,7 +11,11 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
-
+const corsOptions = {
+  origin: process.env.CLIENT_URL,
+  credentials: true,
+};
+app.use(cors(corsOptions));
 // CRUD end points
 // Create a new car endpoint
 router.post("/", async (req, res) => {
@@ -46,7 +51,10 @@ router.post("/", async (req, res) => {
 // Get all cars endpoint
 router.get("/", async (req, res) => {
   try {
-    const getAllCars = await db.select().from(cars);
+    const getAllCars = await db
+      .select()
+      .from(cars)
+      .orderBy(desc(cars.createdAT));
     res.status(200).json({
       message: "Cars retrieved successfully",
       success: true,
